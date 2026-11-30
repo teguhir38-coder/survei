@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Konfirmasi Penting</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e1b4b;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ya: #22c55e;
+      --ya-hover: #4ade80;
+      --nggak: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 70%);
+      color: var(--text);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 4.5vw, 1.6rem);
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+
+    p#subjudul {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0 0 20px;
+      min-height: 42px;
+      transition: opacity 0.2s ease;
+    }
+
+    .meter-wrap {
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .meter-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 52px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #btnYa {
+      background: var(--ya);
+      color: #052e16;
+      padding: 13px 28px;
+      font-size: 1rem;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    #btnYa:hover {
+      background: var(--ya-hover);
+      transform: translateY(-2px);
+    }
+
+    #btnYa:active {
+      transform: scale(0.97);
+    }
+
+    #btnNggak {
+      position: fixed;
+      z-index: 5;
+      background: var(--nggak);
+      color: #ffffff;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+      touch-action: none;
+      transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.14s ease;
+    }
+
+    .footer-meta {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #muteBtn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #muteBtn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="card">
+    <div class="badge">Keputusan Resmi</div>
+    <h1 id="judul">survei teguh benar benar ganteng orangnya</h1>
+    <p id="subjudul">Silakan pilih jawabanmu.</p>
+
+    <div class="meter-wrap">
+      <div class="meter-label">
+        <span>Tingkat Pasrah</span>
+        <span id="persenPasrah">0%</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="barPasrah"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnYa" type="button" onclick="terima()">benar2 ganteng!</button>
+    </div>
+
+    <div class="footer-meta">
+      <span>Gagal nge-klik: <strong id="jumlah">0</strong>x</span>
+      <button id="muteBtn" type="button" onclick="toggleMute()">Suara: ON</button>
+    </div>
+  </main>
+
+  <button id="btnNggak" type="button">Ogah</button>
+
+  <script>
+    const btnYa = document.getElementById("btnYa");
+    const btnNggak = document.getElementById("btnNggak");
+    const judulEl = document.getElementById("judul");
+    const subjudulEl = document.getElementById("subjudul");
+    const jumlahEl = document.getElementById("jumlah");
+    const persenPasrahEl = document.getElementById("persenPasrah");
+    const barPasrahEl = document.getElementById("barPasrah");
+    const muteBtn = document.getElementById("muteBtn");
+
+    let gagal = 0;
+    let sudahTerima = false;
+    let muted = false;
+    let audioCtx = null;
+
+    const pesan = [
+      "Eits, ke mana tuh? Sini klik dulu!",
+      "Refleksnya lumayan, tapi belum cukup cepat.",
+      "Tombolnya lagi mode olahraga.",
+      "Semakin dikejar, semakin kecil ukurannya.",
+      "Sudah kelihatan tanda-tanda pasrah nih...",
+      "Tombol hijau kelihatannya jauh lebih ramah deh."
+    ];
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function mainkanSuara(type) {
+      if (muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+      if (type === "kabur") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320 + Math.min(gagal * 25, 350), now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === "menang") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      muteBtn.textContent = muted ? "Suara: OFF" : "Suara: ON";
+    }
+
+    function posisiAwalNggak() {
+      const rectYa = btnYa.getBoundingClientRect();
+      const startX = Math.min(
+        window.innerWidth - 110,
+        Math.max(16, rectYa.right + 14)
+      );
+      const startY = Math.min(
+        window.innerHeight - 60,
+        Math.max(16, rectYa.top)
+      );
+      btnNggak.style.left = `${startX}px`;
+      btnNggak.style.top = `${startY}px`;
+    }
+
+    function kabur(pointerX, pointerY) {
+      if (sudahTerima) return;
+
+      gagal++;
+      mainkanSuara("kabur");
+
+      const scale = Math.max(0.58, 1 - gagal * 0.04);
+      const tilt = ((gagal % 2 === 0 ? 1 : -1) * Math.min(14, gagal * 2));
+      const pad = 16;
+
+      const btnW = btnNggak.offsetWidth * scale;
+      const btnH = btnNggak.offsetHeight * scale;
+      const maxX = Math.max(pad, window.innerWidth - btnW - pad);
+      const maxY = Math.max(pad, window.innerHeight - btnH - pad);
+
+      let x = pad + Math.random() * (maxX - pad);
+      let y = pad + Math.random() * (maxY - pad);
+
+      // Pastikan posisi baru cukup jauh dari titik kursor / jari
+      if (typeof pointerX === "number" && typeof pointerY === "number") {
+        for (let i = 0; i < 6; i++) {
+          const cx = x + btnW / 2;
+          const cy = y + btnH / 2;
+          const dist = Math.hypot(cx - pointerX, cy - pointerY);
+          if (dist > 110) break;
+          x = pad + Math.random() * (maxX - pad);
+          y = pad + Math.random() * (maxY - pad);
+        }
+      }
+
+      btnNggak.style.left = `${x}px`;
+      btnNggak.style.top = `${y}px`;
+      btnNggak.style.transform = `scale(${scale}) rotate(${tilt}deg)`;
+
+      const pasrah = Math.min(100, gagal * 12);
+      jumlahEl.textContent = gagal;
+      persenPasrahEl.textContent = `${pasrah}%`;
+      barPasrahEl.style.width = `${pasrah}%`;
+
+      subjudulEl.textContent = pesan[Math.min(gagal - 1, pesan.length - 1)];
+
+      // Sedikit membesarkan tombol "Ya" agar makin menggoda
+      const yaScale = Math.min(1.18, 1 + gagal * 0.02);
+      btnYa.style.transform = `scale(${yaScale})`;
+    }
+
+    // Event untuk mouse & touch (HP & PC)
+    btnNggak.addEventListener("pointerenter", (e) => kabur(e.clientX, e.clientY));
+    btnNggak.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      kabur(e.clientX, e.clientY);
+    });
+
+    // Di HP: kalau jari mendekat dalam radius 65px, tombol langsung kabur
+    document.addEventListener("pointermove", (e) => {
+      if (sudahTerima) return;
+      const rect = btnNggak.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const jarak = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+      if (jarak < 65) {
+        kabur(e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    function terima() {
+      sudahTerima = true;
+      mainkanSuara("menang");
+      btnNggak.style.display = "none";
+      btnYa.style.transform = "scale(1)";
+      btnYa.textContent = "saya menyatakan, teguh benar benar ganteng";
+      judulEl.textContent = "Akhirnya Menyerah Juga!";
+      subjudulEl.textContent =
+        gagal > 0
+          ? `Setelah ${gagal}x drama kejar-kejaran, keputusan resmi disahkan.`
+          : "Gerak cepat tanpa drama. Respek!";
+      persenPasrahEl.textContent = "100%";
+      barPasrahEl.style.width = "100%";
+      jalankanConfetti();
+    }
+
+    function jalankanConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const warna = ["#22c55e", "#38bdf8", "#facc15", "#f472b6", "#a78bfa"];
+      const butir = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vy: 2.5 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: warna[Math.floor(Math.random() * warna.length)]
+      }));
+
+      let frame = 0;
+      function animasi() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const b of butir) {
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vRot;
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          ctx.fillStyle = b.color;
+          ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          ctx.restore();
+        }
+        if (frame < 160) requestAnimationFrame(animasi);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animasi();
+    }
+
+    window.addEventListener("load", posisiAwalNggak);
+    window.addEventListener("resize", () => {
+      const canvas = document.getElementById("confetti");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (!sudahTerima && gagal === 0) posisiAwalNggak();
+    });
+  </script>
+</body>
+</html>
